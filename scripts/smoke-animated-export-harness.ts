@@ -47,10 +47,35 @@ function fail(name: string, detail: string): CaseResult {
   return { name, ok: false, detail };
 }
 
+/** A rotating prop must cover its own pivot in every rasterized frame. */
+async function checkExportPivot(box: "fill-box" | "view-box"): Promise<CaseResult> {
+  const name = `capture-pivot-${box}`;
+  const origin = box === "fill-box" ? "center" : "290px 190px";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+    <style>
+      rect { transform-box: ${box}; transform-origin: ${origin}; animation: turn 1s linear infinite; }
+      @keyframes turn { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+    </style>
+    <rect x="270" y="150" width="40" height="80" fill="#ffffff"/>
+  </svg>`;
+  try {
+    const capture = await captureSvgAnimationFrames(svg, { durationSec: 1, fps: 8 });
+    const alpha = (190 * capture.width + 290) * 4 + 3;
+    const anchored = capture.frames.every((frame) => new Uint8Array(frame)[alpha] === 255);
+    return capture.hasMotion && anchored
+      ? pass(name, "rotating prop covers its pivot in every frame")
+      : fail(name, "prop lost its pivot or motion");
+  } catch (error) {
+    return fail(name, error instanceof Error ? error.message : String(error));
+  }
+}
+
 async function runAll(): Promise<CaseResult[]> {
   const poses = window.__POSES__;
   const out: CaseResult[] = [];
   const minOpaque = 420 * 520 * 0.002 * 255; // matches capture threshold scale
+
+  out.push(await checkExportPivot("fill-box"), await checkExportPivot("view-box"));
 
   // --- helpers ---
   out.push(
@@ -177,7 +202,7 @@ async function runAll(): Promise<CaseResult[]> {
 
   // --- pack pair encode (6 poses, shared path as studio pack) ---
   try {
-    let webpOk = await supportsWebpEncode();
+    const webpOk = await supportsWebpEncode();
     for (const key of ["idle", "wave", "happy", "talking", "clapping", "empty"] as const) {
       const pair = await encodeAnimatedPair(poses[key]!, {
         scale: "1x",
