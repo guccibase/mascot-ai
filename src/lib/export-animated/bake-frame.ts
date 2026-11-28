@@ -138,6 +138,10 @@ export function applyComputedSnapshot(
   if (svgTransform) {
     target.setAttribute("transform", svgTransform);
     target.style.removeProperty("transform");
+    // The computed matrix excludes the pivot. The source stylesheet is
+    // removed from the frame, so preserve what the pivot is measured against.
+    target.style.transformBox = computed.transformBox;
+    target.style.transformOrigin = computed.transformOrigin;
   }
 
   const parts: string[] = [];
