@@ -1,8 +1,8 @@
 ---
-title: "How Duolingo’s Duo Turns a Language App Into a Habit Machine"
-description: "App review: Duo isn’t decoration. How Duolingo uses its owl across streaks, notifications, and social — with FY 2025 metrics from SEC filings and official Duo imagery."
+title: "Duo the Owl: How Duolingo Uses Its Mascot"
+description: "Meet Duo, Duolingo’s green owl, and see how the app uses the character in streaks, notifications, widgets, and the Death of Duo campaign."
 date: "2026-08-01"
-updated: "2026-08-02"
+updated: "2026-11-30"
 cover: "/blog/figures/duolingo/duo-notifications-cover.png"
 coverAlt: "Duo the owl in a push-notification graphic: “did you do your duolingo today?” Official Duolingo Blog art."
 category: review
@@ -23,11 +23,7 @@ metrics:
     value: "133.1M"
 ---
 
-Duolingo is the clearest modern proof that a mascot can be **product infrastructure**, not a landing-page sticker.
-
-The company ships language lessons. The brand people remember is a green owl named Duo. That gap — utility versus identity — is exactly where most apps lose the feed. Duolingo closes it on purpose.
-
-This review looks at *how* Duo shows up inside and around the product, what Duolingo’s own filings say about scale, and what indie teams can copy without copying the owl.
+**Duolingo’s mascot is Duo**, the green owl who reminds learners to practice. Duolingo uses Duo’s expressions in notifications, streaks, widgets, and social campaigns. The same character can encourage a first lesson, urge someone to return, or celebrate a milestone. [Duolingo’s guide to writing Duo](https://design.duolingo.com/writing/duo)
 
 ## Who Duo is (and why he is green)
 
@@ -93,7 +89,7 @@ Duolingo’s home-screen widgets make that system visible: Duo’s mood shifts w
 
 *Image: Cover art from the same [widget feature post](https://blog.duolingo.com/widget-feature/). © Duolingo, Inc.*
 
-The **“Death of Duo”** stunt in February 2025 only worked because the character already lived in product. On February 11, Duolingo announced Duo had died (later framed as hit by a Cybertruck). The app icon temporarily showed a “dead” Duo; users were invited to earn XP to revive him via [bringback.duolingo.com](https://bringback.duolingo.com).
+In February 2025, Duolingo announced Duo had died and temporarily changed its app icon. It asked learners to earn 50 billion XP together to bring him back, with a website tracking progress toward the goal. [Duolingo’s campaign entry](https://www.oneclub.org/awards/theoneshow/-award/63668/the-death-of-duo/)
 
 Reported campaign impact (third-party and company-cited — treat as directional, not gospel):
 

@@ -2,6 +2,7 @@
 title: "How to Add an Animated SVG Mascot to a Web App"
 description: "Export a mascot pose from MascotAI, embed the animated SVG in your web app, and serve a still frame for visitors who prefer reduced motion."
 date: "2026-11-23"
+updated: "2026-11-30"
 category: guide
 tags:
   - animated SVG
@@ -36,6 +37,8 @@ Save the exported SVG as `mascot-wave.svg` and the still frame as `mascot-still.
 ```
 
 The empty `alt` suits a decorative mascot beside a welcome heading. If the character conveys information, put the status in visible text so it remains clear with either image. If a nonessential animation plays automatically for more than five seconds alongside other content, give people a way to pause, stop, or hide it. A short, single-play welcome gesture avoids a continuous loop. [MDN picture element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture) · [W3C pause, stop, hide guidance](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
+
+[Try the Lyra preview on this page](#lyra-motion-demo) to see how `<picture>` selects between the [animated SVG preview](/previews/lyra.svg) and the [still SVG preview](/previews/lyra-still.svg). For your own app, use an export from a mascot you own or have licensed.
 
 ## Check that the pose works in your app
 

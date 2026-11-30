@@ -52,9 +52,7 @@ export function blogPostingJsonLd(post: BlogPostMeta) {
     dateModified: toBlogIsoDate(post.updated ?? post.date),
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
-    image: post.cover
-      ? [absoluteUrl(post.cover)]
-      : [absoluteUrl("/opengraph-image.png")],
+    ...(post.cover ? { image: [absoluteUrl(post.cover)] } : {}),
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -85,7 +83,7 @@ export function blogIndexJsonLd(posts: BlogPostMeta[]) {
     "@id": `${SITE_URL}/blog#blog`,
     name: `${SITE_NAME} Blog`,
     description:
-      "App mascot reviews and guides: how characters help products earn downloads, retention, and revenue.",
+      "App mascot case studies, screen examples, and guides to using animated SVG mascots.",
     url: absoluteUrl("/blog"),
     publisher: {
       "@type": "Organization",
