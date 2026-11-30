@@ -5,6 +5,7 @@ import { BlogCta } from "@/components/blog/blog-cta";
 import { BlogCoverImage } from "@/components/blog/cover-image";
 import { BlogMarkdown } from "@/components/blog/markdown";
 import { BlogShell } from "@/components/blog/blog-shell";
+import { SvgMascotDemo } from "@/components/blog/svg-mascot-demo";
 import { JsonLd } from "@/components/json-ld";
 import {
   blogPath,
@@ -120,6 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
           <BlogMarkdown content={post.content} />
         </div>
 
+        {slug === "add-animated-svg-mascot-to-web-app" && <SvgMascotDemo />}
         <BlogCta />
       </article>
     </BlogShell>

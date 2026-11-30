@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { BlogCard } from "@/components/blog/blog-card";
 import { BlogShell } from "@/components/blog/blog-shell";
 import { JsonLd } from "@/components/json-ld";
-import { getAllPosts } from "@/lib/blog";
+import { blogPath, getAllPosts } from "@/lib/blog";
 import { blogIndexJsonLd } from "@/lib/blog-seo";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -12,8 +13,31 @@ export const metadata = buildPageMetadata({
   path: "/blog",
 });
 
+const examples = [
+  {
+    slug: "duolingo-duo-mascot-review",
+    name: "Duolingo’s Duo",
+    state: "Practice reminders",
+    takeaway: "Use a familiar expression to bring continuity to reminders and streak milestones.",
+  },
+  {
+    slug: "mailchimp-freddie-mascot-review",
+    name: "Mailchimp’s Freddie",
+    state: "Send confirmation",
+    takeaway: "Save a celebratory gesture for the moment a user finishes an important action.",
+  },
+  {
+    slug: "discord-wumpus-mascot-review",
+    name: "Discord’s Wumpus",
+    state: "Empty states",
+    takeaway: "Use a friendly pose beside text that explains what the user can do next.",
+  },
+];
+
 export default function BlogIndexPage() {
   const posts = getAllPosts();
+  const publishedSlugs = new Set(posts.map(({ slug }) => slug));
+  const publishedExamples = examples.filter(({ slug }) => publishedSlugs.has(slug));
 
   return (
     <BlogShell>
@@ -27,6 +51,28 @@ export default function BlogIndexPage() {
           states. Then build an animated character for your own product.
         </p>
       </header>
+
+      {publishedExamples.length > 0 && (
+        <section aria-labelledby="examples-by-state" className="mt-10 max-w-4xl">
+          <h2 id="examples-by-state" className="text-2xl font-semibold tracking-tight">
+            App mascot examples by screen
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {publishedExamples.map(({ slug, name, state, takeaway }) => (
+              <li key={slug} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <h3 className="font-semibold">{state}</h3>
+                <p className="mt-1 text-sm text-white/75">{takeaway}</p>
+                <Link
+                  href={blogPath(slug)}
+                  className="mt-2 inline-block text-sm font-semibold text-[var(--brand-accent)] underline underline-offset-4"
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {posts.length === 0 ? (
         <p className="mt-14 text-white/60">No posts yet. Check back soon.</p>

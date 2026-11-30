@@ -144,7 +144,7 @@ export default function HomePage() {
         </Section>
 
         {/* Examples */}
-        <Section id="examples" className="scroll-mt-8 py-16">
+        <Section id="examples" className="group/gallery scroll-mt-8 py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight sm:text-4xl">
@@ -156,9 +156,18 @@ export default function HomePage() {
                 account.
               </p>
             </div>
+            <label className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm text-[var(--brand-ink)] motion-reduce:hidden">
+              <input
+                type="checkbox"
+                autoComplete="off"
+                aria-controls="example-studio-cards"
+                className="size-4 accent-[var(--brand-accent)]"
+              />
+              Animate gallery previews
+            </label>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div id="example-studio-cards" className="mt-8 grid gap-5 sm:grid-cols-2">
             {PUBLIC_EXAMPLES.map((mascot, index) => (
               <MascotExampleCard
                 key={mascot.slug}

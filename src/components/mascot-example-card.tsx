@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ExampleIdlePreview } from "@/components/example-idle-preview";
 import type { PublicExampleMeta } from "@/lib/mascots";
 import { cn } from "@/lib/utils";
+
+const previewImageClass =
+  "h-auto max-h-[150px] w-full max-w-[168px] object-contain";
 
 export function MascotExampleCard({
   mascot,
@@ -25,14 +27,39 @@ export function MascotExampleCard({
         href={`/studio/${mascot.slug}`}
         className="relative flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]"
       >
-        <ExampleIdlePreview
-          slug={mascot.slug}
-          accent={mascot.accent}
-          stage={mascot.stage}
-          className="rounded-none border-0"
-          minHeightClassName="min-h-[200px] sm:min-h-[220px]"
-          maxWidthClassName="max-w-[168px]"
-        />
+        <div
+          className="relative flex min-h-[200px] items-center justify-center overflow-hidden p-3 sm:min-h-[220px]"
+          style={{
+            background: `radial-gradient(90% 70% at 70% 0%, ${mascot.accent}33, transparent 55%), linear-gradient(160deg, ${mascot.stage} 0%, #0b1020 75%)`,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- Local SVG stays vector and renders without a client component. */}
+          <img
+            src={`/previews/${mascot.slug}-still.svg`}
+            width={420}
+            height={520}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            className={cn(
+              previewImageClass,
+              "motion-safe:group-has-[input:checked]/gallery:hidden",
+            )}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Local animated SVG stays vector and renders without a client component. */}
+          <img
+            src={`/previews/${mascot.slug}.svg`}
+            width={420}
+            height={520}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            className={cn(
+              previewImageClass,
+              "hidden motion-safe:group-has-[input:checked]/gallery:block",
+            )}
+          />
+        </div>
         <div className="flex flex-col justify-between gap-4 p-6 sm:p-7">
           <div className="flex items-start justify-between gap-3">
             <div>

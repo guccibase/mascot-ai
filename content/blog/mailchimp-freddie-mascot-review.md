@@ -1,8 +1,8 @@
 ---
-title: "Mailchimp’s Freddie: Why a Mascot at ‘Send’ Beats Another Dashboard"
-description: "App review: Freddie the chimp turns Mailchimp’s highest-anxiety moment into a brand memory — with Intuit acquisition facts, send-ritual history, and sourced Freddie imagery."
+title: "Freddie the Chimp: Mailchimp’s Mascot at Send Time"
+description: "Meet Freddie, Mailchimp’s chimp mascot, and see how his high-five animation helps mark the moment a customer sends a campaign."
 date: "2026-08-01"
-updated: "2026-08-02"
+updated: "2026-11-30"
 cover: "/blog/figures/mailchimp/mailchimp-og.png"
 coverAlt: "Intuit Mailchimp brand mark with Freddie the chimp — official Open Graph asset."
 category: review
@@ -23,9 +23,7 @@ metrics:
     value: "2001"
 ---
 
-Mailchimp sold to Intuit for approximately **$12 billion** — announced September 13, 2021, closed November 1, 2021. Plenty of competitors had feature matrices. Fewer had a chimp who high-fives you at the exact moment your stomach drops.
-
-Freddie is the SaaS case study for **mascot placement at the highest-anxiety product moment** — not the prettiest hero frame.
+**Mailchimp’s mascot is Freddie**, the winking chimp in a mail carrier hat. Freddie’s high five marks a specific moment in the product: sending a campaign. Placing the gesture at confirmation gives people a cue that they finished the task. [Mailchimp’s Freddie artwork](https://mailchimp.com/about/brand-assets/)
 
 ## Who Freddie is
 
