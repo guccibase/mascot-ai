@@ -180,12 +180,15 @@ export function MascotEditPanel({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<RefineMessage[]>([]);
-  const [editModel, setEditModel] = useState<MascotModelId>(
+  const [selectedModel, setEditModel] = useState<MascotModelId>(
     () => model ?? DEFAULT_MASCOT_MODEL
   );
   const [availableIds, setAvailableIds] = useState<Set<MascotModelId> | null>(
     null
   );
+  const editModel = availableIds?.size && !availableIds.has(selectedModel)
+    ? [...availableIds][0]!
+    : selectedModel;
   const prevMascotId = useRef(mascotId);
 
   useEffect(() => {
@@ -202,10 +205,11 @@ export function MascotEditPanel({
     onRefineHistoryLengthChange?.(history.length);
   }, [history.length, onRefineHistoryLengthChange]);
 
-  useEffect(() => {
-    if (undoGeneration === 0) return;
-    setHistory((current) => current.slice(0, restoreHistoryLength));
-  }, [undoGeneration, restoreHistoryLength]);
+  const [appliedUndo, setAppliedUndo] = useState(0);
+  if (undoGeneration !== appliedUndo) {
+    setAppliedUndo(undoGeneration);
+    if (undoGeneration > 0) setHistory(history.slice(0, restoreHistoryLength));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -372,14 +376,6 @@ export function MascotEditPanel({
   const modelOptions = MASCOT_MODEL_OPTIONS.filter((opt) =>
     availableIds === null ? true : availableIds.has(opt.id)
   );
-
-  // Keep controlled <select> value in sync with submit state (never display ≠ send).
-  useEffect(() => {
-    if (!availableIds || availableIds.size === 0) return;
-    if (availableIds.has(editModel)) return;
-    const first = [...availableIds][0];
-    if (first) setEditModel(first);
-  }, [availableIds, editModel]);
 
   return (
     <div

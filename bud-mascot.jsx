@@ -1,5 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function getReducedMotion() {
+  return window.matchMedia?.(motionQuery).matches ?? false;
+}
+const serverMotion = () => false;
+
+
 /* ============================================================
    BUD — a round dawn-orange rooster chick with tiny
    alarm-clock bell feet. Mascot studio for an AI alarm app.
@@ -751,7 +758,18 @@ export default function BudStudio() {
   const [themeKey, setThemeKey] = useState("dawn");
   const [custom, setCustom] = useState({ ...THEMES.dawn, name: "Custom" });
   const [glow, setGlow] = useState(0.45);
-  const [paused, setPaused] = useState(false);
+  const [manualPause, setPaused] = useState(null);
+  const subscribeMotion = useCallback((notify) => {
+    const media = window.matchMedia?.(motionQuery);
+    const onChange = (event) => {
+      setPaused((current) => event.matches || (current ?? true));
+      notify();
+    };
+    media?.addEventListener?.("change", onChange);
+    return () => media?.removeEventListener?.("change", onChange);
+  }, []);
+  const reducedMotion = React.useSyncExternalStore(subscribeMotion, getReducedMotion, serverMotion);
+  const paused = manualPause ?? reducedMotion;
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [gesture, setGesture] = useState("idle");
@@ -767,15 +785,6 @@ export default function BudStudio() {
   const theme = themeKey === "custom" ? custom : THEMES[themeKey];
   const p = useMemo(() => derive(theme), [theme]);
   const activeG = byKey(gesture);
-
-  /* honor reduced motion */
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   /* SMIL pause/resume */
   useEffect(() => {
@@ -822,9 +831,12 @@ export default function BudStudio() {
 
   useEffect(() => {
     if (!["celebrate", "crow"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1500);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   /* export */
@@ -1026,7 +1038,7 @@ export default function BudStudio() {
           <div className="flex items-center justify-between">
             <span className="bs-eyebrow">Motion</span>
             <button className={`bs-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={() => setPaused(!paused)}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>

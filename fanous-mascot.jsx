@@ -1,4 +1,11 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function getReducedMotion() {
+  return window.matchMedia?.(motionQuery).matches ?? false;
+}
+const serverMotion = () => false;
+
 
 /* ============================================================
    FANOUS — animated lantern mascot studio for an Islamic app
@@ -1107,7 +1114,18 @@ export default function FanousStudio() {
   const [custom, setCustom] = useState({ ...THEMES.teal, name: "Custom" });
   const [glow, setGlow] = useState(0.4);
   const [depth, setDepth] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [manualPause, setPaused] = useState(null);
+  const subscribeMotion = useCallback((notify) => {
+    const media = window.matchMedia?.(motionQuery);
+    const onChange = (event) => {
+      setPaused((current) => event.matches || (current ?? true));
+      notify();
+    };
+    media?.addEventListener?.("change", onChange);
+    return () => media?.removeEventListener?.("change", onChange);
+  }, []);
+  const reducedMotion = React.useSyncExternalStore(subscribeMotion, getReducedMotion, serverMotion);
+  const paused = manualPause ?? reducedMotion;
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [sparks, setSparks] = useState([]);
@@ -1128,11 +1146,6 @@ export default function FanousStudio() {
     if (!s) return;
     try { paused ? s.pauseAnimations() : s.unpauseAnimations(); } catch {}
   }, [paused]);
-  useEffect(() => {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPaused(true);
-    }
-  }, []);
 
   const theme = themeKey === "custom" ? custom : THEMES[themeKey];
   const p = useMemo(() => derive(theme), [theme]);
@@ -1184,9 +1197,12 @@ export default function FanousStudio() {
   /* ---- celebrating? keep the sparkles coming ---- */
   useEffect(() => {
     if (!["celebrate", "overjoyed", "eid"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1400);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   /* ---- export: serialize the live SVG (styles + SMIL travel with it) ---- */
@@ -1487,7 +1503,7 @@ export default function FanousStudio() {
               </div>
               <button
                 className={`fs-switch ${paused ? "" : "on"}`}
-                onClick={() => setPaused((v) => !v)}
+                onClick={() => setPaused(!paused)}
                 aria-label="Toggle animations"
               />
             </div>

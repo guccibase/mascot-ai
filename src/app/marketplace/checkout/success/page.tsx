@@ -25,11 +25,7 @@ export default function MarketplaceCheckoutSuccessPage() {
   const adsPurchaseSent = useRef(false);
 
   useEffect(() => {
-    if (!orderId) {
-      setConfirmError("Missing order id");
-      setConfirming(false);
-      return;
-    }
+    if (!orderId) return;
     let cancelled = false;
     let attempts = 0;
 
@@ -98,7 +94,7 @@ export default function MarketplaceCheckoutSuccessPage() {
               Something went wrong
             </h1>
             <p className="mt-3 text-[var(--brand-muted)]">
-              {confirmError ?? "Missing order"}
+              {orderId ? confirmError : "Missing order id"}
             </p>
             <Link
               href="/marketplace"

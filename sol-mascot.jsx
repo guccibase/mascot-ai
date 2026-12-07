@@ -1,5 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function getReducedMotion() {
+  return window.matchMedia?.(motionQuery).matches ?? false;
+}
+const serverMotion = () => false;
+
+
 /* ============================================================
    SOL — the sunrise blob. A living drop of dawn light with a
    face: the alarm app's buddy orb itself, given eyes.
@@ -696,7 +703,18 @@ export default function SolStudio() {
   const [themeKey, setThemeKey] = useState("daybreak");
   const [custom, setCustom] = useState({ ...THEMES.daybreak, name: "Custom" });
   const [glow, setGlow] = useState(0.5);
-  const [paused, setPaused] = useState(false);
+  const [manualPause, setPaused] = useState(null);
+  const subscribeMotion = useCallback((notify) => {
+    const media = window.matchMedia?.(motionQuery);
+    const onChange = (event) => {
+      setPaused((current) => event.matches || (current ?? true));
+      notify();
+    };
+    media?.addEventListener?.("change", onChange);
+    return () => media?.removeEventListener?.("change", onChange);
+  }, []);
+  const reducedMotion = React.useSyncExternalStore(subscribeMotion, getReducedMotion, serverMotion);
+  const paused = manualPause ?? reducedMotion;
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [gesture, setGesture] = useState("idle");
@@ -712,13 +730,6 @@ export default function SolStudio() {
   const p = useMemo(() => derive(theme), [theme]);
   const activeG = byKey(gesture);
 
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -761,9 +772,12 @@ export default function SolStudio() {
 
   useEffect(() => {
     if (!["celebrate", "flare"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1500);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   /* export */
@@ -959,14 +973,14 @@ export default function SolStudio() {
               className="ss-range w-full"
               onChange={(e) => setGlow(parseFloat(e.target.value))} />
             <p style={{ fontSize: 11, color: "#8C7F6B", marginTop: 5 }}>
-              Doubles as the app's wake-light brightness — mascot and interface are one object.
+              Doubles as the app&apos;s wake-light brightness — mascot and interface are one object.
             </p>
           </div>
 
           <div className="flex items-center justify-between">
             <span className="ss-eyebrow">Motion</span>
             <button className={`ss-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={() => setPaused(!paused)}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>

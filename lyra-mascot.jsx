@@ -1,5 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function getReducedMotion() {
+  return window.matchMedia?.(motionQuery).matches ?? false;
+}
+const serverMotion = () => false;
+
+
 /* ============================================================
    LYRA — the lyrebird. Mascot for Orator AI, a speech
    coaching app.
@@ -667,7 +674,7 @@ function LyraSVG({ p, glow, paused, gesture, score, svgRef, eyesRef }) {
       style={{ "--g": glow, cursor: "pointer" }}
       {...(paused ? { "data-paused": "1" } : {})}
     >
-      <title>Lyra — Orator AI's lyrebird coach</title>
+      <title>Lyra — Orator AI&apos;s lyrebird coach</title>
       <style>{SVG_CSS}</style>
 
       <defs>
@@ -856,7 +863,18 @@ export default function LyraStudio() {
   const [themeKey, setThemeKey] = useState("slate");
   const [custom, setCustom] = useState({ ...THEMES.slate, name: "Custom" });
   const [glow, setGlow] = useState(0.4);
-  const [paused, setPaused] = useState(false);
+  const [manualPause, setPaused] = useState(null);
+  const subscribeMotion = useCallback((notify) => {
+    const media = window.matchMedia?.(motionQuery);
+    const onChange = (event) => {
+      setPaused((current) => event.matches || (current ?? true));
+      notify();
+    };
+    media?.addEventListener?.("change", onChange);
+    return () => media?.removeEventListener?.("change", onChange);
+  }, []);
+  const reducedMotion = React.useSyncExternalStore(subscribeMotion, getReducedMotion, serverMotion);
+  const paused = manualPause ?? reducedMotion;
   const [transparent, setTransparent] = useState(true);
   const [gesture, setGesture] = useState("idle");
   const [score, setScore] = useState(68);
@@ -873,13 +891,6 @@ export default function LyraStudio() {
   const p = useMemo(() => derive(theme), [theme]);
   const activeG = byKey(gesture);
 
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -927,9 +938,12 @@ export default function LyraStudio() {
 
   useEffect(() => {
     if (!["bravo", "proud", "milestone"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1600);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   /* export */
@@ -990,7 +1004,7 @@ export default function LyraStudio() {
             Lyra <span style={{ color: AMBER }}>·</span> Orator AI
           </h1>
           <p style={{ fontSize: 13, color: "#B5AC9A" }}>
-            The lyrebird speech coach — her tail is the product's waveform
+            The lyrebird speech coach — her tail is the product&apos;s waveform
           </p>
         </div>
       </header>
@@ -1067,7 +1081,7 @@ export default function LyraStudio() {
               <span>Flat · violet</span><span>Building</span><span>Commanding · amber</span>
             </div>
             <p style={{ fontSize: 11.5, color: "#8D8472", marginTop: 7, lineHeight: 1.5 }}>
-              One 0–100 input drives all nine feathers' spread, length and colour — on the same
+              One 0–100 input drives all nine feathers&apos; spread, length and colour — on the same
               spectrogram ramp as every score, gauge and waveform in Orator.
             </p>
           </div>
@@ -1155,7 +1169,7 @@ export default function LyraStudio() {
           <div className="flex items-center justify-between">
             <span className="ly-eyebrow">Motion</span>
             <button className={`ly-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={() => setPaused(!paused)}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>

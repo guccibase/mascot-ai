@@ -1,4 +1,5 @@
 "use client";
+import { useStudioPlayback } from "../../hooks/use-studio-playback";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 
 /*
@@ -1807,7 +1808,7 @@ export function RobotStudio({ slug }) {
   const [themeKey, setThemeKey] = useState(cfg.defaultTheme);
   const [custom, setCustom] = useState({ ...themes[cfg.defaultTheme], name: "Custom" });
   const [glow, setGlow] = useState(0.45);
-  const [paused, setPaused] = useState(false);
+  const [paused, togglePaused] = useStudioPlayback();
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [gesture, setGesture] = useState("idle");
@@ -1825,13 +1826,6 @@ export function RobotStudio({ slug }) {
   const activeG = byKey(gesture);
   const partsOn = uiElements.filter((e) => parts[e.key]).length;
 
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -1876,9 +1870,12 @@ export function RobotStudio({ slug }) {
 
   useEffect(() => {
     if (!["celebrate", "success", "dancing"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1500);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   const swatchBg = (t) =>
@@ -2092,7 +2089,7 @@ export function RobotStudio({ slug }) {
           <div className="flex items-center justify-between">
             <span className="rb-eyebrow">Motion</span>
             <button type="button" className={`rb-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={togglePaused}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>

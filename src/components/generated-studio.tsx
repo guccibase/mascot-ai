@@ -296,11 +296,12 @@ export function GeneratedStudio({
   const signalAnim = useAnimatedNumber(signal);
   const [sparks, setSparks] = useState<Spark[]>([]);
   const [copied, setCopied] = useState(false);
-  const [exportFormat, setExportFormat] = useState<PoseExportFormat>("svg");
+  const [requestedFormat, setExportFormat] = useState<PoseExportFormat>("svg");
   const [exportScale, setExportScale] = useState<RasterScale>("1x");
   const [exportBusy, setExportBusy] = useState(false);
   /** Fail closed until capability probe resolves — avoids pack/WebP races. */
   const [webpExportOk, setWebpExportOk] = useState(false);
+  const exportFormat = requestedFormat === "webp" && !webpExportOk ? "apng" : requestedFormat;
   const exportAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -312,10 +313,6 @@ export function GeneratedStudio({
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!webpExportOk && exportFormat === "webp") setExportFormat("apng");
-  }, [webpExportOk, exportFormat]);
 
   useEffect(() => {
     return () => {

@@ -1,4 +1,5 @@
 "use client";
+import { useStudioPlayback } from "../../hooks/use-studio-playback";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { MascotPartsPanel } from "@/components/mascot-edit-panel";
 import { useStudioPartToggles } from "@/hooks/use-studio-part-toggles";
@@ -1185,7 +1186,7 @@ export default function FanousStudio() {
   const [custom, setCustom] = useState({ ...THEMES.teal, name: "Custom" });
   const [glow, setGlow] = useState(0.4);
   const [depth, setDepth] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, togglePaused] = useStudioPlayback();
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [sparks, setSparks] = useState([]);
@@ -1205,11 +1206,6 @@ export default function FanousStudio() {
     if (!s) return;
     try { paused ? s.pauseAnimations() : s.unpauseAnimations(); } catch {}
   }, [paused]);
-  useEffect(() => {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPaused(true);
-    }
-  }, []);
 
   const theme = themeKey === "custom" ? custom : THEMES[themeKey];
   const p = useMemo(() => derive(theme), [theme]);
@@ -1267,9 +1263,12 @@ export default function FanousStudio() {
   /* ---- celebrating? keep the sparkles coming ---- */
   useEffect(() => {
     if (!["celebrate", "overjoyed", "eid"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1400);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   const setCustomColor = (key) => (e) => {
@@ -1525,7 +1524,7 @@ export default function FanousStudio() {
               </div>
               <button
                 className={`fs-switch ${paused ? "" : "on"}`}
-                onClick={() => setPaused((v) => !v)}
+                onClick={togglePaused}
                 aria-label="Toggle animations"
               />
             </div>

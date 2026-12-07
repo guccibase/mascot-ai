@@ -1,4 +1,5 @@
 "use client";
+import { useStudioPlayback } from "../../hooks/use-studio-playback";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { MascotPartsPanel } from "@/components/mascot-edit-panel";
 import { useStudioPartToggles } from "@/hooks/use-studio-part-toggles";
@@ -934,7 +935,7 @@ export default function LyraStudio() {
   const [themeKey, setThemeKey] = useState("slate");
   const [custom, setCustom] = useState({ ...THEMES.slate, name: "Custom" });
   const [glow, setGlow] = useState(0.4);
-  const [paused, setPaused] = useState(false);
+  const [paused, togglePaused] = useStudioPlayback();
   const [transparent, setTransparent] = useState(true);
   const [gesture, setGesture] = useState("idle");
   const [score, setScore] = useState(68);
@@ -955,13 +956,6 @@ export default function LyraStudio() {
     [gesture, glow, themeKey, score, paused]
   );
 
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -1009,9 +1003,12 @@ export default function LyraStudio() {
 
   useEffect(() => {
     if (!["bravo", "proud", "milestone"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1600);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   const zone = score < 34 ? "Flat" : score < 67 ? "Building" : "Commanding";
@@ -1041,7 +1038,7 @@ export default function LyraStudio() {
             Lyra <span style={{ color: AMBER }}>·</span> Orator AI
           </h1>
           <p style={{ fontSize: 13, color: "#B5AC9A" }}>
-            The lyrebird speech coach. Her tail is the product's waveform
+            The lyrebird speech coach. Her tail is the product&apos;s waveform
           </p>
         </div>
       </header>
@@ -1127,7 +1124,7 @@ export default function LyraStudio() {
               <span>Flat · violet</span><span>Building</span><span>Commanding · amber</span>
             </div>
             <p style={{ fontSize: 11.5, color: "#8D8472", marginTop: 7, lineHeight: 1.5 }}>
-              One 0 to 100 input drives all nine feathers' spread, length and colour. Same
+              One 0 to 100 input drives all nine feathers&apos; spread, length and colour. Same
               spectrogram ramp as every score, gauge and waveform in Orator.
             </p>
           </div>
@@ -1215,7 +1212,7 @@ export default function LyraStudio() {
           <div className="flex items-center justify-between">
             <span className="ly-eyebrow">Motion</span>
             <button className={`ly-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={togglePaused}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>
