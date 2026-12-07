@@ -26,9 +26,15 @@ const listing = {
   description: "An animated companion for your onboarding flow.",
   category: "productivity",
   accent: "#ffac38",
-  gestureCount: 6,
+  gestureCount: 8,
   previewSvg: "<svg id=\"browser-preview\"/>",
-  pack: { fixture: "interactive-pack-data" },
+  pack: {
+    product: "Onboarding App",
+    themes: { primary: {}, midnight: {} },
+    gestures: ["Wave", "Loading", "Wave", "Celebrate", "Think", "Retry", "Idle", "Sleep"].map(
+      (label) => ({ label, svg: "<svg id=\"interactive-pack-data\"/>" })
+    ),
+  },
 };
 
 const listingProps = () => ({ params: Promise.resolve({ slug: listing.slug }) });
@@ -48,7 +54,7 @@ describe("Marketplace search rendering", () => {
     expect(html).toContain("Test Mascot");
     expect(html).not.toContain("browser-preview");
     expect(fetchPublicListings).toHaveBeenCalledWith(expect.anything(), {
-      paginationOpts: { cursor: null, numItems: 12 },
+      paginationOpts: { cursor: null, numItems: 24 },
     });
   });
 
@@ -60,11 +66,22 @@ describe("Marketplace search rendering", () => {
     const html = renderToStaticMarkup(element);
 
     expect(meta.title).toBe("Test Mascot Animated SVG Mascot Pack");
-    expect(meta.description).toBe(listing.description);
+    expect(meta.description).toBe(
+      `${listing.description} Productivity mascot pack with 8 animated SVG poses.`
+    );
     expect(meta.alternates?.canonical).toBe("/marketplace/test-mascot");
     expect(html).toContain("Test Mascot</h1>");
     expect(html).toContain(listing.description);
-    expect(JSON.stringify(element.props)).not.toContain("interactive-pack-data");
+    expect(html).toContain("Inside the Test Mascot pack");
+    expect(html).toContain("Onboarding App");
+    expect(html).toContain("Wave, Loading, Celebrate, Think, Retry, and Idle");
+    expect(html).not.toContain("Sleep");
+    expect(html).toContain('href="/blog/add-animated-svg-mascot-to-web-app"');
+    expect(html).toContain('href="/terms#marketplace"');
+    expect(html).not.toContain("interactive-pack-data");
+    expect(Object.keys(element.props).sort()).toEqual([
+      "description", "details", "gestureCount", "name", "slug",
+    ]);
   });
 
   it("returns a 404 for an unavailable listing", async () => {

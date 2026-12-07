@@ -13,7 +13,7 @@ export const metadata = buildPageMetadata({
 // Listings can become unavailable during checkout or after publication.
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 export default async function MarketplacePage() {
   const { page } = await fetchQuery(api.marketplace.listAvailable, {

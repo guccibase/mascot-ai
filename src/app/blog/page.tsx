@@ -19,18 +19,24 @@ const examples = [
     name: "Duolingo’s Duo",
     state: "Practice reminders",
     takeaway: "Use a familiar expression to bring continuity to reminders and streak milestones.",
+    studio: "/studio/bud",
+    pose: "See Bud’s Alarm pose",
   },
   {
     slug: "mailchimp-freddie-mascot-review",
     name: "Mailchimp’s Freddie",
     state: "Send confirmation",
     takeaway: "Save a celebratory gesture for the moment a user finishes an important action.",
+    studio: "/studio/lyra",
+    pose: "See Lyra’s Bravo pose",
   },
   {
     slug: "discord-wumpus-mascot-review",
     name: "Discord’s Wumpus",
     state: "Empty states",
     takeaway: "Use a friendly pose beside text that explains what the user can do next.",
+    studio: "/studio/fanous",
+    pose: "See Fanous’s Wave pose",
   },
 ];
 
@@ -58,7 +64,7 @@ export default function BlogIndexPage() {
             App mascot examples by screen
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-            {publishedExamples.map(({ slug, name, state, takeaway }) => (
+            {publishedExamples.map(({ slug, name, state, takeaway, studio, pose }) => (
               <li key={slug} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <h3 className="font-semibold">{state}</h3>
                 <p className="mt-1 text-sm text-white/75">{takeaway}</p>
@@ -68,9 +74,26 @@ export default function BlogIndexPage() {
                 >
                   {name}
                 </Link>
+                <p className="mt-2 text-sm">
+                  <Link href={studio} className="text-white/80 underline underline-offset-4 hover:text-white">
+                    {pose}
+                  </Link>
+                </p>
               </li>
             ))}
           </ul>
+          {publishedSlugs.has("add-animated-svg-mascot-to-web-app") && (
+            <p className="mt-4 text-sm text-white/75">
+              Chosen a gesture?{" "}
+              <Link
+                href={blogPath("add-animated-svg-mascot-to-web-app")}
+                className="font-semibold text-[var(--brand-accent)] underline underline-offset-4"
+              >
+                Add the animated SVG to your web app
+              </Link>
+              .
+            </p>
+          )}
         </section>
       )}
 
