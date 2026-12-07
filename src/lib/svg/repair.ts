@@ -2,6 +2,15 @@ import { tokenize } from "@/lib/svg/tokenize";
 
 type OpenTag = { name: string; rawName: string };
 
+/** Older studios appended a part marker after the slash of an empty SVG element. */
+export function repairLegacyPartClosures(svg: string): string {
+  if (!svg.includes('/ data-ms-part="')) return svg;
+  return svg.replace(
+    /(<(?:g|ellipse)\b[^<>]*?)\/ (data-ms-part="(?:eyes|instrument|halo)")>/g,
+    "$1 $2/>"
+  );
+}
+
 /**
  * Balance mismatched / unclosed SVG tags so strict XML parsers (Sharp/libvips)
  * can rasterize model-authored markup that browsers still paint.

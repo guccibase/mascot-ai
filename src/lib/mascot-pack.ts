@@ -1,3 +1,4 @@
+import { repairLegacyPartClosures } from "@/lib/svg/repair";
 import {
   ensureThemeContractOnPack,
   normalizeInstrumentDefault,
@@ -73,6 +74,10 @@ export function toGeneratedMascot(pack: {
   // to theme swatches and custom colours.
   return ensureThemeContractOnPack({
     ...pack,
+    gestures: pack.gestures.map((gesture) => {
+      const svg = repairLegacyPartClosures(gesture.svg);
+      return svg === gesture.svg ? gesture : { ...gesture, svg };
+    }),
     instrument,
   });
 }

@@ -4,6 +4,8 @@ import {
   extractPartsFromMascot,
   listPartKeysInSvg,
 } from "@/lib/mascot-parts";
+import { sanitizeSvg } from "@/lib/sanitize-svg";
+import { repairLegacyPartClosures } from "@/lib/svg/repair";
 import type { GeneratedMascot } from "@/lib/types";
 
 const baseInstrument = {
@@ -29,6 +31,21 @@ describe("mascot-parts", () => {
     expect(out).toContain('data-ms-part="eyes"');
     expect(out).toContain('data-ms-part="instrument"');
     expect(out).toContain('data-ms-part="halo"');
+  });
+
+  it("preserves empty structural shapes and leaves explicit part names alone", () => {
+    const input = '<svg><ellipse class="ms-glow-halo"/><g class="ms-eyes" data-ms-part="face" /></svg>';
+    const tagged = ensurePartAttributes(input);
+    expect(tagged).toBe('<svg><ellipse class="ms-glow-halo" data-ms-part="halo"/><g class="ms-eyes" data-ms-part="face" /></svg>');
+    expect(ensurePartAttributes(tagged)).toBe(tagged);
+  });
+
+  it("recovers saved part markers without absorbing following sibling shapes", () => {
+    const old = '<svg><ellipse class="ms-glow-halo"/ data-ms-part="halo"><g class="ms-eyes"/ data-ms-part="eyes"><circle r="5"/></svg>';
+    const expected = '<svg><ellipse class="ms-glow-halo" data-ms-part="halo"/><g class="ms-eyes" data-ms-part="eyes"/><circle r="5"/></svg>';
+    expect(repairLegacyPartClosures(old)).toBe(expected);
+    expect(repairLegacyPartClosures(expected)).toBe(expected);
+    expect(sanitizeSvg(old)).toBe(expected);
   });
 
   it("does not invent a hit toggle from ms-hit alone", () => {

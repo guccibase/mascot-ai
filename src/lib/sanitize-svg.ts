@@ -6,7 +6,7 @@
  * logic (no DOM) so the same pass runs in route handlers and in the browser.
  */
 
-import { repairSvgStructure } from "@/lib/svg/repair";
+import { repairLegacyPartClosures, repairSvgStructure } from "@/lib/svg/repair";
 import { tokenize } from "@/lib/svg/tokenize";
 
 const ALLOWED_TAGS = new Set([
@@ -217,7 +217,7 @@ function normalizeEscapedTagQuotes(input: string): string {
 export function sanitizeSvg(input: string): string {
   if (typeof input !== "string" || !input.includes("<svg")) return "";
 
-  const tokens = tokenize(normalizeEscapedTagQuotes(input));
+  const tokens = tokenize(repairLegacyPartClosures(normalizeEscapedTagQuotes(input)));
   const pieces: string[] = [];
 
   let dropDepth = 0;

@@ -44,9 +44,9 @@ export function ensurePartAttributes(svg: string): string {
     [/(<g\b[^>]*class=["'][^"']*\bms-glow-halo\b[^"']*["'][^>]*)(>)/i, "halo"],
   ];
   for (const [re, key] of tags) {
-    out = out.replace(re, (full, open: string, close: string) => {
-      if (/data-ms-part=/.test(open)) return full;
-      return `${open} data-ms-part="${key}"${close}`;
+    out = out.replace(re, (full: string) => {
+      if (/\sdata-ms-part\s*=/.test(full)) return full;
+      return full.replace(/\/?>$/, (end) => ` data-ms-part="${key}"${end}`);
     });
   }
   return out;
