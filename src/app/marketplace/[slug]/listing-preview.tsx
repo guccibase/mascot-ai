@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import ListingUnavailable from "./not-found";
 import { GeneratedStudio } from "@/components/generated-studio";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -112,14 +113,7 @@ export function MarketplaceListingPreview({
   }
 
   if (listing === null || !pack) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0a0e18] text-white">
-        <p>This mascot is no longer available</p>
-        <Link href="/marketplace" className="text-[var(--brand-accent)] underline">
-          Back to marketplace
-        </Link>
-      </div>
-    );
+    return <ListingUnavailable />;
   }
 
   return (
