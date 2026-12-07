@@ -2,7 +2,7 @@
 title: "How to Add an Animated SVG Mascot to a Web App"
 description: "Export a mascot pose from MascotAI, embed the animated SVG in your web app, and serve a still frame for visitors who prefer reduced motion."
 date: "2026-11-23"
-updated: "2026-11-30"
+updated: "2026-12-07"
 category: guide
 tags:
   - animated SVG
@@ -12,6 +12,14 @@ tags:
 ---
 
 To add an animated SVG mascot to a web app, export the pose you need, host the SVG with your other images, and embed it with `<picture>`. Use a still image by default and select the animated file when the browser reports no reduced-motion preference. Start with one screen, such as a wave on your welcome page.
+
+## Match one gesture to the screen
+
+- **Reminder.** Open [Bud’s studio](/studio/bud) and choose **Alarm!** Pair it with the reminder text when the task is due.
+- **Success confirmation.** Open [Lyra’s studio](/studio/lyra) and choose **Bravo**. Play it once after the app confirms success. Keep the confirmation visible after the motion ends.
+- **Empty state.** Open [Fanous’s studio](/studio/fanous) and choose **Wave**. Pair it with a short message and a first action, such as creating a project.
+
+The app decides which pose appears. Use a stable still for persistent screens and save motion for moments when it reinforces the message. See more [app mascot examples by screen](/blog#examples-by-state).
 
 ## Download the pose you want to use
 

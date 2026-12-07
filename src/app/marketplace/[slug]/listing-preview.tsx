@@ -22,6 +22,7 @@ type Props = {
   name: string;
   description: string;
   gestureCount: number;
+  details?: React.ReactNode;
 };
 
 export function MarketplaceListingPreview({
@@ -29,6 +30,7 @@ export function MarketplaceListingPreview({
   name,
   description,
   gestureCount,
+  details,
 }: Props) {
   const { isLoaded: authLoaded, isSignedIn } = useAuth();
   const listing = useQuery(api.marketplace.getBySlug, { slug });
@@ -106,6 +108,7 @@ export function MarketplaceListingPreview({
             aria-label="Loading interactive preview"
             role="status"
           />
+          {listing !== null && details}
         </main>
         <SiteFooter />
       </div>
@@ -176,6 +179,7 @@ export function MarketplaceListingPreview({
         fullPage
         capabilities={MARKETPLACE_PREVIEW_CAPABILITIES}
       />
+      {details}
       <SiteFooter />
     </div>
   );
