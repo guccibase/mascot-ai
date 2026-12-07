@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import Link from "next/link";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -44,7 +44,10 @@ export function MarketplaceCatalog({
     "all"
   );
   const [search, setSearch] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
   const deferredSearch = useDeferredValue(search.trim());
+
+  const filtered = Boolean(deferredSearch) || category !== "all";
 
   const categoryArg = category === "all" ? undefined : category;
 
@@ -99,6 +102,7 @@ export function MarketplaceCatalog({
                 aria-hidden
               />
               <Input
+                ref={searchInput}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search mascots, poses, app categories…"
@@ -130,12 +134,29 @@ export function MarketplaceCatalog({
 
           {!loading && items && items.length === 0 && (
             <div className="mt-16 rounded-[1.75rem] border border-dashed border-white/15 px-8 py-16 text-center">
-              <p className="font-[family-name:var(--font-display)] text-2xl">
-                Nothing listed yet
-              </p>
-              <p className="mx-auto mt-2 max-w-md text-[var(--brand-muted)]">
-                Check back soon — admins publish available mascots here.
-              </p>
+              <div role="status">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl">
+                  {filtered ? "No matching mascots" : "Nothing listed yet"}
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-[var(--brand-muted)]">
+                  {filtered
+                    ? "Try another search or browse all available mascots."
+                    : "Check back soon for new mascot packs."}
+                </p>
+              </div>
+              {filtered && (
+                <button
+                  type="button"
+                  className={cn(buttonVariants({ variant: "outline" }), "mt-5 min-h-11")}
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("all");
+                    searchInput.current?.focus();
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
 

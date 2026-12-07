@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { Loader2 } from "lucide-react";
 import { GeneratedStudio } from "@/components/generated-studio";
@@ -21,22 +21,23 @@ type Props = {
 
 export default function LibraryMascotPage({ params }: Props) {
   const { id } = use(params);
-  const mascotId = id as Id<"mascots">;
+  return <LibraryStudio key={id} mascotId={id as Id<"mascots">} />;
+}
+
+function LibraryStudio({ mascotId }: { mascotId: Id<"mascots"> }) {
   const saved = useQuery(api.mascots.getMine, { mascotId });
-  const { saving, setMeta, persistSafe, bindId } = useMascotPersistence(mascotId);
-  const [pack, setPack] = useState<GeneratedMascot | null>(null);
-  const [hydrateFailed, setHydrateFailed] = useState(false);
-  const hydratedFor = useRef<string | null>(null);
-
-  useEffect(() => {
-    bindId(mascotId);
-  }, [mascotId, bindId]);
-
-  useEffect(() => {
-    hydratedFor.current = null;
-    setPack(null);
-    setHydrateFailed(false);
-  }, [mascotId]);
+  const { saving, setMeta, persistSafe } = useMascotPersistence(mascotId);
+  const [editedPack, setPack] = useState<GeneratedMascot | null>(null);
+  const savedPack = saved?.pack;
+  const pack = useMemo(() => {
+    if (!savedPack) return null;
+    if (editedPack) return editedPack;
+    try {
+      return toGeneratedMascot(savedPack);
+    } catch {
+      return null;
+    }
+  }, [savedPack, editedPack]);
 
   useEffect(() => {
     if (!saved) return;
@@ -48,31 +49,11 @@ export default function LibraryMascotPage({ params }: Props) {
     });
   }, [saved, setMeta]);
 
-  // Hydrate local pack once per mascot id. Never clobber in-flight edits
-  // when the reactive query refreshes after our own save.
-  useEffect(() => {
-    if (saved === undefined || saved === null) return;
-    if (!saved.pack) {
-      setHydrateFailed(true);
-      return;
-    }
-    if (hydratedFor.current === mascotId) return;
-    try {
-      setPack(toGeneratedMascot(saved.pack));
-      hydratedFor.current = mascotId;
-      setHydrateFailed(false);
-    } catch (err) {
-      console.error(err);
-      setPack(null);
-      setHydrateFailed(true);
-    }
-  }, [saved, mascotId]);
-
-  if (saved === undefined || (saved !== null && !pack && !hydrateFailed)) {
+  if (saved === undefined) {
     return <StudioPageSkeleton variant="site-header" />;
   }
 
-  if (saved === null || !pack || hydrateFailed) {
+  if (saved === null || !pack) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0a0e18] text-white">
         <p>Mascot not found</p>

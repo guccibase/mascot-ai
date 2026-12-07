@@ -1,4 +1,5 @@
 "use client";
+import { useStudioPlayback } from "../../hooks/use-studio-playback";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { BUILD_NUMI } from "./octopus-bodies";
 
@@ -1854,7 +1855,7 @@ export function createOctopusStudio(cfg) {
     const [glow, setGlow] = useState(0.45);
     const [solve, setSolve] = useState(62);
     const [parts, setParts] = useState(DEFAULT_PARTS);
-    const [paused, setPaused] = useState(false);
+    const [paused, togglePaused] = useStudioPlayback();
     const [transparent, setTransparent] = useState(true);
     const [gesture, setGesture] = useState("idle");
     const [sparks, setSparks] = useState([]);
@@ -1877,13 +1878,6 @@ export function createOctopusStudio(cfg) {
       ? undefined
       : `radial-gradient(640px 430px at 50% 120%, ${rgba(p.accent, 0.22)}, transparent 62%), ${theme.stage}`;
 
-    useEffect(() => {
-      const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (m.matches) setPaused(true);
-      const onC = (e) => e.matches && setPaused(true);
-      m.addEventListener?.("change", onC);
-      return () => m.removeEventListener?.("change", onC);
-    }, []);
 
     useEffect(() => {
       const svg = svgRef.current;
@@ -1934,9 +1928,12 @@ export function createOctopusStudio(cfg) {
 
     useEffect(() => {
       if (!["celebrate", "success", "dancing"].includes(gesture) || paused) return;
-      delight();
+      const frame = requestAnimationFrame(delight);
       const iv = setInterval(delight, 1500);
-      return () => clearInterval(iv);
+      return () => {
+        cancelAnimationFrame(frame);
+        clearInterval(iv);
+      };
     }, [gesture, paused, delight]);
 
     const swatchBg = (t) =>
@@ -2184,7 +2181,7 @@ export function createOctopusStudio(cfg) {
             <div className="flex items-center justify-between">
               <span className="nu-eyebrow">Motion</span>
               <button type="button" className={`nu-pill ${paused ? "" : "on"}`}
-                onClick={() => setPaused((v) => !v)}>
+                onClick={togglePaused}>
                 {paused ? "Paused" : "Playing"}
               </button>
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useStudioPlayback } from "../../hooks/use-studio-playback";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { MascotPartsPanel } from "@/components/mascot-edit-panel";
 import { useStudioPartToggles } from "@/hooks/use-studio-part-toggles";
@@ -834,7 +835,7 @@ export default function BudStudio() {
   const [themeKey, setThemeKey] = useState("dawn");
   const [custom, setCustom] = useState({ ...THEMES.dawn, name: "Custom" });
   const [glow, setGlow] = useState(0.45);
-  const [paused, setPaused] = useState(false);
+  const [paused, togglePaused] = useStudioPlayback();
   const [transparent, setTransparent] = useState(true);
   const [waving, setWaving] = useState(false);
   const [gesture, setGesture] = useState("idle");
@@ -854,15 +855,6 @@ export default function BudStudio() {
     svgRef,
     [gesture, glow, themeKey, waving, paused]
   );
-
-  /* honor reduced motion */
-  useEffect(() => {
-    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (m.matches) setPaused(true);
-    const onC = (e) => e.matches && setPaused(true);
-    m.addEventListener?.("change", onC);
-    return () => m.removeEventListener?.("change", onC);
-  }, []);
 
   /* SMIL pause/resume */
   useEffect(() => {
@@ -909,9 +901,12 @@ export default function BudStudio() {
 
   useEffect(() => {
     if (!["celebrate", "crow"].includes(gesture) || paused) return;
-    delight();
+    const frame = requestAnimationFrame(delight);
     const iv = setInterval(delight, 1500);
-    return () => clearInterval(iv);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(iv);
+    };
   }, [gesture, paused, delight]);
 
   const swatchBg = (t) =>
@@ -1090,7 +1085,7 @@ export default function BudStudio() {
           <div className="flex items-center justify-between">
             <span className="bs-eyebrow">Motion</span>
             <button className={`bs-pill ${paused ? "" : "on"}`}
-              onClick={() => setPaused((v) => !v)}>
+              onClick={togglePaused}>
               {paused ? "Paused" : "Playing"}
             </button>
           </div>

@@ -145,11 +145,9 @@ export function AppAssetsPanel({ mascotId, mascotName, model }: Props) {
     queueMicrotask(() => trigger?.focus());
   };
 
-  useEffect(() => {
-    if (expandedSampleId && expandedSampleIndex < 0) {
-      setExpandedSampleId(null);
-    }
-  }, [expandedSampleId, expandedSampleIndex]);
+  if (expandedSampleId && expandedSampleIndex < 0) {
+    setExpandedSampleId(null);
+  }
 
   useEffect(() => {
     if (!expandedSampleId) return;
