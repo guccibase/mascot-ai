@@ -654,6 +654,30 @@ export function normalizeSingleGesture(
   };
 }
 
+/** Give SVG importers concrete paint while preserving the CSS cascade in browsers. */
+function addPortablePaint(svg: SVGSVGElement, colors: ReadonlyMap<string, string>) {
+  const rules = new Set<string>();
+  for (const attribute of ["fill", "stroke", "stop-color"]) {
+    for (const element of [svg, ...svg.querySelectorAll(`[${attribute}]`)]) {
+      const paint = element.getAttribute(attribute);
+      const token = paint?.match(/^var\(\s*--ms-([a-z-]+)\s*\)$/)?.[1];
+      if (!token) continue;
+      const color = colors.get(token);
+      if (!color) continue;
+      const marker = `data-ms-export-${attribute}`;
+      element.setAttribute(attribute, color);
+      element.setAttribute(marker, token);
+      // Zero specificity keeps authored selectors and animations in control.
+      rules.add(`:where([${marker}="${token}"]){${attribute}:var(--ms-${token})}`);
+    }
+  }
+  if (rules.size) {
+    const style = svg.ownerDocument.createElementNS(svg.namespaceURI, "style");
+    style.textContent = `@supports (--ms-color: red){${[...rules].join("")}}`;
+    svg.prepend(style);
+  }
+}
+
 /**
  * Bake live theme / signal / glow into a gesture SVG string for offline export
  * (works without a mounted DOM node).
@@ -706,18 +730,20 @@ export function bakeGestureExport(
     });
   }
   svg.querySelectorAll('[data-ms-hidden="1"]').forEach((el) => el.remove());
+  const colors = new Map([
+    ["top", opts.theme.top], ["mid", opts.theme.mid], ["base", opts.theme.base],
+    ["core", opts.theme.core], ["stage", opts.theme.stage],
+    ["features", opts.theme.features ?? "#2A1A0C"], ["accent", opts.accent],
+    ["signal-color", rampColor(opts.signal, opts.ramp)],
+  ]);
+  if (opts.theme.blush) colors.set("blush", opts.theme.blush);
   const baked = [
-    `--ms-top:${opts.theme.top}`,
-    `--ms-mid:${opts.theme.mid}`,
-    `--ms-base:${opts.theme.base}`,
-    `--ms-core:${opts.theme.core}`,
-    `--ms-features:${opts.theme.features ?? "#2A1A0C"}`,
-    `--ms-accent:${opts.accent}`,
+    ...Array.from(colors, ([key, color]) => `--ms-${key}:${color}`),
     `--ms-signal:${Math.round(opts.signal)}`,
-    `--ms-signal-color:${rampColor(opts.signal, opts.ramp)}`,
     `--ms-glow:${opts.glow}`,
   ].join(";");
   svg.setAttribute("style", baked);
+  addPortablePaint(svg, colors);
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     new XMLSerializer().serializeToString(svg)

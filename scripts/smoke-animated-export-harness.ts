@@ -1,3 +1,4 @@
+import { bakeGestureExport } from "@/lib/studio-utils";
 import {
   captureSvgAnimationFrames,
   encodeApng,
@@ -70,11 +71,37 @@ async function checkExportPivot(box: "fill-box" | "view-box"): Promise<CaseResul
   }
 }
 
+function checkPortablePaint(): CaseResult {
+  const markup = bakeGestureExport(
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>.local{--ms-core:#123456}.ink{fill:#abcdef}</style><g class="local"><circle fill="var(--ms-core)"/><circle class="ink" fill="var(--ms-core)"/></g><defs><linearGradient id="gradient"><stop stop-color="var(--ms-base)"/></linearGradient></defs><rect fill="url(#gradient)"/></svg>',
+    {
+      gestureKey: "idle", signal: 50, glow: 0.5, ramp: ["#ddeeff", "#ffffff"],
+      theme: { name: "Primary", top: "#ffffff", mid: "#bbbbaa", base: "#887766", core: "#fbead0", stage: "#eeeeee" },
+      accent: "#339966",
+    },
+  );
+  const host = document.createElement("div");
+  host.innerHTML = markup.slice(markup.indexOf("<svg"));
+  document.body.append(host);
+  try {
+    const [face, ink] = host.querySelectorAll("circle");
+    const ok = face.getAttribute("fill") === "#fbead0"
+      && getComputedStyle(face).fill === "rgb(18, 52, 86)"
+      && getComputedStyle(ink).fill === "rgb(171, 205, 239)"
+      && host.querySelector("stop")?.getAttribute("stop-color") === "#887766"
+      && host.querySelector("rect")?.getAttribute("fill") === "url(#gradient)";
+    return { name: "portable-svg-paint", ok, detail: "concrete paint, scoped palette, authored rule and gradient reference" };
+  } finally {
+    host.remove();
+  }
+}
+
 async function runAll(): Promise<CaseResult[]> {
   const poses = window.__POSES__;
   const out: CaseResult[] = [];
   const minOpaque = 420 * 520 * 0.002 * 255; // matches capture threshold scale
 
+  out.push(checkPortablePaint());
   out.push(await checkExportPivot("fill-box"), await checkExportPivot("view-box"));
 
   // --- helpers ---
