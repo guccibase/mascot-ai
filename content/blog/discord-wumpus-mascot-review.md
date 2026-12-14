@@ -1,8 +1,8 @@
 ---
-title: "Who Is Wumpus? Meet Discord’s Mascot"
-description: "Discord’s mascot is named Wumpus. See official sticker art, learn how Wumpus relates to Clyde, and see what app designers can learn from Discord’s empty states."
+title: "What’s the Name of Discord’s Mascot? Meet Wumpus"
+description: "Discord’s mascot is Wumpus, the leaf-topped character in its official stickers. Learn what Clyde is and how Discord uses Wumpus in empty states."
 date: "2026-08-02"
-updated: "2026-11-21"
+updated: "2026-12-14"
 cover: "/blog/figures/discord/wumpus-stickers-hero.png"
 coverAlt: "Wumpus and friends in official Discord sticker launch art — Discord blog."
 category: review
@@ -131,7 +131,7 @@ You do not need Discord’s illustration team to get the *structure* right:
 4. Put them in the product before you commission a launch film
 5. Keep formats practical — SVG packs for UI, PNG for store/push
 
-[MascotAI](/create) compresses that path into a studio: short brief, pick a direction, export an animated SVG gesture pack with themes and parts. Start from [live examples](/#examples) if you want to feel the craft with no account. When your welcome or retry pose is ready, follow the [animated SVG integration guide](/blog/add-animated-svg-mascot-to-web-app) to embed it alongside the state’s text.
+[MascotAI](/) lets you start with a short brief, pick a direction, and export an animated SVG gesture pack with themes and parts. You can try the [live examples](/#examples) without an account. When your welcome or retry pose is ready, follow the [animated SVG integration guide](/blog/add-animated-svg-mascot-to-web-app) to embed it alongside the state’s text.
 
 ## Verdict
 

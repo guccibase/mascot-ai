@@ -20,7 +20,7 @@ const examples = [
     state: "Practice reminders",
     takeaway: "Use a familiar expression to bring continuity to reminders and streak milestones.",
     studio: "/studio/bud",
-    pose: "See Bud’s Alarm pose",
+    pose: "Open Bud’s studio and choose Alarm!",
   },
   {
     slug: "mailchimp-freddie-mascot-review",
@@ -28,7 +28,7 @@ const examples = [
     state: "Send confirmation",
     takeaway: "Save a celebratory gesture for the moment a user finishes an important action.",
     studio: "/studio/lyra",
-    pose: "See Lyra’s Bravo pose",
+    pose: "Open Lyra’s studio and choose Bravo",
   },
   {
     slug: "discord-wumpus-mascot-review",
@@ -36,7 +36,7 @@ const examples = [
     state: "Empty states",
     takeaway: "Use a friendly pose beside text that explains what the user can do next.",
     studio: "/studio/fanous",
-    pose: "See Fanous’s Wave pose",
+    pose: "Open Fanous’s studio and choose Wave",
   },
 ];
 

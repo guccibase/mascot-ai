@@ -36,8 +36,9 @@ describe("blog SEO", () => {
   it("keeps the generic social image out of article structured data", () => {
     const post = getPostBySlug("add-animated-svg-mascot-to-web-app");
     expect(post).toBeTruthy();
-    expect(blogPostingJsonLd(post!)).not.toHaveProperty("image");
-    expect(blogPostMetadata(post!).openGraph?.images).toEqual([
+    const withoutCover = { ...post!, cover: undefined };
+    expect(blogPostingJsonLd(withoutCover)).not.toHaveProperty("image");
+    expect(blogPostMetadata(withoutCover).openGraph?.images).toEqual([
       expect.objectContaining({ url: "/opengraph-image.png" }),
     ]);
   });
