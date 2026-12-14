@@ -1,8 +1,13 @@
+"use client";
+
+import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function BlogCta() {
+  const { isSignedIn } = useAuth();
+
   return (
     <aside className="mt-14 rounded-2xl border border-[var(--brand-accent)]/25 bg-[radial-gradient(500px_220px_at_10%_0%,rgba(245,179,79,0.16),transparent_60%),rgba(255,255,255,0.03)] p-6 sm:p-8">
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--brand-accent)]">
@@ -26,7 +31,7 @@ export function BlogCta() {
           Try live examples
         </Link>
         <Link
-          href="/create"
+          href={isSignedIn ? "/create" : "/sign-up"}
           className={cn(
             buttonVariants({ variant: "outline" }),
             "border-white/20 bg-transparent text-white hover:bg-white/10"
